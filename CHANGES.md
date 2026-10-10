@@ -1,5 +1,9 @@
 # Hermes Lightweight Mobile Desktop — changes
 
+## 2026-10 — per-profile gateway keys
+
+- Requests to `/p/<profile>/` send that profile's own `API_SERVER_KEY` from `PROFILES_DIR/<profile>/.env` when present, else the global key. Needed when the gateway checks named profiles against their own keys.
+
 ## 2026-09 — PWA, streaming, path prefix, companion apps
 
 ### PWA install

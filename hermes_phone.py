@@ -187,6 +187,18 @@ def load_api_key() -> str:
     return (dotenv.get("API_SERVER_KEY") or "").strip()
 
 
+def key_for_profile(profile: str) -> str:
+    """Per-profile gateway key. The gateway checks /p/<profile>/ requests against
+    that profile's own API_SERVER_KEY (named profiles fail closed; no inheritance).
+    Send the key from PROFILES_DIR/<profile>/.env when it has one, else the
+    global key (default profile / profiles sharing the root key)."""
+    if profile and "/" not in profile and not profile.startswith("."):
+        k = (_parse_dotenv(PROFILES_DIR / profile / ".env").get("API_SERVER_KEY") or "").strip()
+        if k:
+            return k
+    return API_KEY
+
+
 def ensure_token() -> str:
     TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
     if TOKEN_FILE.is_file():
@@ -1183,7 +1195,7 @@ class Handler(BaseHTTPRequestHandler):
             "stream": True,
         }
         headers = {
-            "Authorization": f"Bearer {API_KEY}",
+            "Authorization": f"Bearer {key_for_profile(profile)}",
             "Content-Type": "application/json",
             "X-Hermes-Session-Id": session_id,
             "X-Hermes-Session-Key": f"{SESSION_KEY_PREFIX}:{profile}",
@@ -1251,7 +1263,7 @@ class Handler(BaseHTTPRequestHandler):
             "stream": True,
         }
         headers = {
-            "Authorization": f"Bearer {API_KEY}",
+            "Authorization": f"Bearer {key_for_profile(profile)}",
             "Content-Type": "application/json",
             "X-Hermes-Session-Id": session_id,
             "X-Hermes-Session-Key": f"{SESSION_KEY_PREFIX}:{profile}",
